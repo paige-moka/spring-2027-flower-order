@@ -13,7 +13,7 @@ export const BUSINESS = {
   location: 'Millet, AB',
   catalogueTitle: 'Spring 2027 Flower Order',
   /** Where order notifications go. Can be overridden with the ORDER_NOTIFY_EMAIL environment variable. */
-  notifyEmail: 'monica.blaeser@gmail.com',
+  notifyEmail: 'Monica@BloomsbyMonica.com',
   catalogueUrl: '/spring-2027-flower-catalogue.pdf',
   catalogueFileName: 'Spring 2027 Flower Catalogue.pdf',
   heyzineUrl: 'https://heyzine.com/flip-book/24566d283e.html',
@@ -25,12 +25,21 @@ export const BUSINESS = {
 /** November 10, 2026 at 11:59 pm Mountain Time (MST is UTC minus 7). */
 export const DEFAULT_DEADLINE_ISO = '2026-11-11T06:59:00.000Z';
 
+/**
+ * OPEN ORDERING (no deadline shown to customers).
+ * false = customers see NO_DEADLINE_TEXT instead of a date. Monica still opens and closes ordering
+ * in Admin > Settings, and the date saved there still works as a hidden safety stop.
+ * Set back to true to show the date again (for example next season).
+ */
+export const SHOW_DEADLINE = false;
+export const NO_DEADLINE_TEXT = 'No deadline. Orders are open while supplies last.';
+
 /** Shown before submission, in the review step, on the confirmation screen and in both emails. */
 export const POLICY = {
   // Same wording as the back page of the catalogue.
-  pickup: 'All orders placed by November 10, 2026 MUST be picked up on May 14, 15, 16 or 17, 2027 (Friday, Saturday, Sunday or Monday).',
+  pickup: 'All orders MUST be picked up on May 14, 15, 16 or 17, 2027 (Friday, Saturday, Sunday or Monday).',
   noPickup: 'If you cannot pick up, or do not have arrangements for someone to pick up for you, please do not place your order this season.',
-  invoice: 'Invoices will be sent out April 1, 2027.',
+  invoice: 'Invoices will be sent out April 1, 2027. Orders placed after April 1 are invoiced within a few days.',
   payment: 'Payment in full is due by etransfer by April 15, 2027. No credit cards accepted.',
   pickupAddress: 'Pickup address will be sent by email once your order is placed.',
   noPaymentHere: 'No payment is collected on this website.',

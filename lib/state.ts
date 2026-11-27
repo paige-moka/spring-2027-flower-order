@@ -1,5 +1,5 @@
 import 'server-only';
-import { DEFAULT_DEADLINE_ISO } from './config';
+import { DEFAULT_DEADLINE_ISO, NO_DEADLINE_TEXT, SHOW_DEADLINE } from './config';
 import { formatDeadline, orderingState, type OrderingState } from './deadline';
 import { getStore } from './store';
 
@@ -7,10 +7,10 @@ import { getStore } from './store';
 export async function loadOrderingState(): Promise<{ state: OrderingState; deadlineText: string; configured: boolean }> {
   try {
     const state = orderingState(await getStore().getSettings());
-    return { state, deadlineText: formatDeadline(state.deadline), configured: true };
+    return { state, deadlineText: SHOW_DEADLINE ? formatDeadline(state.deadline) : NO_DEADLINE_TEXT, configured: true };
   } catch (e) {
     console.error('Could not load settings', e);
     const state: OrderingState = { open: false, reason: 'closed_by_admin', deadline: DEFAULT_DEADLINE_ISO };
-    return { state, deadlineText: formatDeadline(DEFAULT_DEADLINE_ISO), configured: false };
+    return { state, deadlineText: SHOW_DEADLINE ? formatDeadline(DEFAULT_DEADLINE_ISO) : NO_DEADLINE_TEXT, configured: false };
   }
 }

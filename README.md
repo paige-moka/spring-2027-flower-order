@@ -62,7 +62,7 @@ Follow **[SETUP-CHECKLIST.md](SETUP-CHECKLIST.md)** from top to bottom. It takes
 | The confirmation checkbox wording | `lib/config.ts`, `CONFIRM_CHECKBOX_TEXT` | Paste your exact wording here |
 | Pickup, invoice and payment wording | `lib/config.ts`, `POLICY` | Currently matches the back page of the catalogue |
 | Order deadline, open or closed | Admin area > Settings | No code change needed |
-| Where order emails go | `ORDER_NOTIFY_EMAIL` in Vercel | Defaults to monica.blaeser@gmail.com |
+| Where order emails go | `ORDER_NOTIFY_EMAIL` in Vercel | Defaults to Monica@BloomsbyMonica.com |
 | Turn real emails on | `EMAIL_MODE=live` in Vercel | Keep `test` until you have tried a test order |
 
 After editing a file, commit it to GitHub and Vercel updates the site by itself in about a minute.

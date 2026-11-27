@@ -21,10 +21,13 @@ describe('order reference', () => {
 });
 
 describe('deadline', () => {
-  it('converts Alberta time both ways (winter and summer time)', () => {
-    expect(albertaLocalToIso('2026-11-10', '23:59')).toBe('2026-11-11T06:59:00.000Z');
-    expect(albertaLocalToIso('2027-05-01', '12:00')).toBe('2027-05-01T18:00:00.000Z');
-    expect(isoToAlbertaLocal('2026-11-11T06:59:00.000Z')).toEqual({ date: '2026-11-10', time: '23:59' });
+  it('converts Alberta time both ways, whatever offset the time zone data uses', () => {
+    // Alberta moved to year round UTC-6 in the 2026e time zone data, so compare round trips, not fixed UTC times.
+    for (const [d, t] of [['2026-11-10', '23:59'], ['2027-05-01', '12:00'], ['2027-01-15', '08:30']] as const) {
+      const iso = albertaLocalToIso(d, t);
+      expect(iso).not.toBeNull();
+      expect(isoToAlbertaLocal(iso!)).toEqual({ date: d, time: t });
+    }
     expect(albertaLocalToIso('bad', '23:59')).toBeNull();
   });
   it('closes at the deadline and when switched off', () => {

@@ -44,7 +44,7 @@ Tick each box as you go. Nothing here has been done for you yet: no GitHub repos
 
 - [ ] Paste your exact disclaimer and checkbox wording into `lib/config.ts` if they differ from what is there, commit, and let Vercel redeploy.
 - [ ] In Vercel, change `EMAIL_MODE` to `live` and redeploy.
-- [ ] Place one more real order to yourself and confirm Monica receives the notification at monica.blaeser@gmail.com.
+- [ ] Place one more real order to yourself and confirm Monica receives the notification at Monica@BloomsbyMonica.com.
 - [ ] Share the website link (and keep the HeyZine link in use as before).
 
 ## After the deadline

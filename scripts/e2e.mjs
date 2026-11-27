@@ -100,7 +100,7 @@ await step('admin signs in and opens ordering with a future deadline', async () 
   await adminLogin(admin);
   await admin.goto(`${BASE}/admin/settings`);
   await admin.check('input[name="open"] >> nth=0');
-  await admin.fill('#dd', '2026-11-10');
+  await admin.fill('#dd', '2027-04-30');
   await admin.fill('#dt', '23:59');
   await admin.click('button:has-text("Save settings")');
   await admin.waitForSelector('text=Saved.');
@@ -114,7 +114,7 @@ await step('home page has the three buttons, the deadline and the HeyZine link',
   for (const t of ['VIEW CATALOGUE', 'PLACE AN ORDER', 'VIEW MY ORDER']) assert(await page.locator(`a.btn:has-text("${t}")`).count(), `missing ${t}`);
   assert(await page.locator('a[href="https://heyzine.com/flip-book/24566d283e.html"]').count(), 'HeyZine link missing');
   const txt = await page.textContent('body');
-  assert(txt.includes('November 10, 2026'), 'deadline not shown');
+  assert(txt.includes('while supplies last'), 'open ordering text not shown');
   assert(txt.includes('May 14, 15, 16 or 17, 2027'), 'pickup not shown');
   await page.screenshot({ path: `${SHOTS}/01-home.png`, fullPage: true });
 });
@@ -133,8 +133,49 @@ await step('catalogue page embeds the ORIGINAL PDF, byte for byte', async () => 
 });
 
 // ------------------------------------------------------------ the order form
-await step('order form lists all 272 items, quantities start at zero', async () => {
+await step('photo gallery: 242 plant cards with real photos for all 272 item numbers', async () => {
   await page.goto(`${BASE}/order`);
+  assert((await page.getAttribute('.view-toggle button:has-text("Photo gallery")', 'aria-pressed')) === 'true', 'gallery is not the default view');
+  assert((await page.locator('.g-card').count()) === 242, `found ${await page.locator('.g-card').count()} cards`);
+  assert((await page.locator('.g-card input[aria-label^="Quantity for item"]').count()) === 272, 'not every item number has a quantity box');
+  // every photo file exists
+  const srcs = await page.$$eval('.g-card img', (els) => els.map((e) => e.getAttribute('src')));
+  const bad = [];
+  for (const src of new Set(srcs)) {
+    const r = await fetch(BASE + src, { method: 'HEAD' });
+    if (r.status !== 200 || !String(r.headers.get('content-type')).includes('image')) bad.push(src);
+  }
+  assert(!bad.length, `missing photos: ${bad.slice(0, 5)}`);
+  const first = page.locator('.g-card img').first();
+  await first.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.g-card img').naturalWidth > 0);
+  await page.screenshot({ path: `${SHOTS}/03a-gallery.png` });
+});
+
+await step('gallery: add with +, enlarge a photo, family filter', async () => {
+  await page.locator('button[aria-label="One more Blue item 1"]').first().click();
+  await page.locator('button[aria-label="One more Blue item 1"]').first().click();
+  const card = page.locator('.g-card', { has: page.locator('input[aria-label^="Quantity for item 1,"]') });
+  assert((await card.getAttribute('class')).includes('chosen'), 'card not highlighted');
+  assert((await card.locator('.g-count').textContent()).includes('2 in order'), 'count badge wrong');
+  assert((await page.textContent('.summary')).includes('$11.90'), 'summary did not update from gallery');
+  await card.locator('.g-photo').click();
+  await page.waitForSelector('.g-modal');
+  await page.locator('.g-modal button[aria-label="One more Blue item 1"]').click();
+  assert((await page.inputValue('.g-modal input[aria-label^="Quantity for item 1,"]')) === '3', 'modal quantity wrong');
+  await page.screenshot({ path: `${SHOTS}/03b-gallery-zoom.png` });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.g-modal', { state: 'detached' });
+  await page.selectOption('#family', 'Geranium Zonal Savannah');
+  const fams = await page.$$eval('.g-family h3', (els) => els.map((e) => e.textContent));
+  assert(fams.length === 1 && fams[0] === 'Geranium Zonal Savannah', `family filter shows ${fams}`);
+  await page.screenshot({ path: `${SHOTS}/03c-gallery-family.png` });
+  await page.selectOption('#family', '');
+  await page.locator('input[aria-label^="Quantity for item 1,"]').fill('');
+});
+
+await step('quick list: all 272 items, quantities start at zero', async () => {
+  await page.click('.view-toggle button:has-text("Quick list")');
   const rows = await page.locator('.ptable tbody tr').count();
   assert(rows === 272, `found ${rows} rows`);
   const nonEmpty = await page.$$eval('.ptable input', (els) => els.filter((e) => e.value !== '').length);
@@ -232,7 +273,7 @@ await step('two emails sent through Resend, both only to the TEST inbox', async 
   const mine = inbox.filter((m) => m.subject.includes(reference));
   assert(mine.length === 2, `expected 2 emails, got ${mine.length}`);
   for (const m of mine) assert(m.to.length === 1 && m.to[0] === TEST_TO, `email went to ${m.to}`);
-  const toMonica = mine.find((m) => m.subject.includes('monica.blaeser@gmail.com'));
+  const toMonica = mine.find((m) => m.subject.includes('Monica@BloomsbyMonica.com'));
   const toCustomer = mine.find((m) => m.subject.includes(customerEmail));
   assert(toMonica && toCustomer, 'missing Monica or customer email');
   assert(toMonica.html.includes('E2E Test Customer') && toMonica.html.includes('780 555 0199'), 'Monica email lacks details');
@@ -385,7 +426,7 @@ await step('a deadline in the past closes ordering automatically', async () => {
   const r = await api('/api/orders', { method: 'POST', body: JSON.stringify({ items: [{ itemNo: 1, qty: 1 }], customer: { name: 'Late', email: 'late@test.example', phone: '7805550111' }, confirmed: true }) });
   assert(r.status === 403, `past deadline API gave ${r.status}`);
   assert((await r.json()).errors[0].includes('deadline has passed'), 'wrong message');
-  await admin.fill('#dd', '2026-11-10');
+  await admin.fill('#dd', '2027-04-30');
   await admin.fill('#dt', '23:59');
   await admin.click('button:has-text("Save settings")');
   await admin.waitForSelector('text=Saved.');
@@ -419,7 +460,12 @@ await step('phone sized screens: order form and confirmation fit without sideway
   await mp.goto(`${BASE}/order`);
   await mp.locator('input[aria-label^="Quantity for item 3,"]').fill('2');
   assert(await mp.locator('.mobile-total').isVisible(), 'mobile total bar hidden');
+  await mp.locator('.g-card').nth(2).scrollIntoViewIfNeeded();
+  await mp.waitForTimeout(400);
   await mp.screenshot({ path: `${SHOTS}/12-mobile-order.png` });
+  await mp.click('.view-toggle button:has-text("Quick list")');
+  const o2 = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(o2 <= 1, `quick list scrolls sideways by ${o2}px`);
   await mp.goto(BASE);
   await mp.screenshot({ path: `${SHOTS}/13-mobile-home.png`, fullPage: true });
   await m.close();

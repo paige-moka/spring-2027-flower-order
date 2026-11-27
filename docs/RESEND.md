@@ -1,6 +1,6 @@
 # Resend setup (emails)
 
-Every order sends two emails: a notification to Monica (monica.blaeser@gmail.com) and a confirmation to the customer. Monica's email has "reply to" set to the customer, and the customer's has "reply to" set to Monica, so replying just works.
+Every order sends two emails: a notification to Monica (Monica@BloomsbyMonica.com) and a confirmation to the customer. Monica's email has "reply to" set to the customer, and the customer's has "reply to" set to Monica, so replying just works.
 
 ## 1. Account and domain
 
@@ -9,7 +9,7 @@ Every order sends two emails: a notification to Monica (monica.blaeser@gmail.com
 3. Resend shows a few DNS records (TXT and MX). Add them where the domain is managed (for example GoDaddy, Namecheap, Squarespace or Cloudflare).
 4. Click **Verify**. This can take from a few minutes to a few hours.
 
-You cannot send from a gmail.com address through Resend. The "from" address must be on your verified domain, for example `orders@orders.yourdomain.ca`. Replies still reach Monica because of the "reply to" setting.
+The "from" address must be on your verified domain, for example `orders@bloomsbymonica.com`. Replies still reach Monica because of the "reply to" setting.
 
 ## 2. API key
 
@@ -23,7 +23,7 @@ You cannot send from a gmail.com address through Resend. The "from" address must
 | `EMAIL_FROM` | `Spring 2027 Flower Order <orders@orders.yourdomain.ca>` |
 | `EMAIL_MODE` | `test` while testing, `live` when ready |
 | `EMAIL_TEST_TO` | your own email address |
-| `ORDER_NOTIFY_EMAIL` | leave empty to use monica.blaeser@gmail.com |
+| `ORDER_NOTIFY_EMAIL` | leave empty to use Monica@BloomsbyMonica.com |
 
 ## The three email modes
 
